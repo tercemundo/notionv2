@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+test-results
+playwright-report
+.eslintcache
+*.log
+.env
+.env.*
+!.env.example
+Dockerfile
+README.md

@@ -1,0 +1,2 @@
+# Python runtime for the backend. CI/dev should use this version.
+3.12.3

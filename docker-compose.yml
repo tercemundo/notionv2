@@ -1,0 +1,47 @@
+# Notion Clone — local dev environment.
+# `docker compose up --build` starts both web and api with hot reload.
+
+services:
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    image: notion-api:dev
+    container_name: notion-api
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=change-me-in-prod
+      - DATABASE_URL=sqlite+aiosqlite:///./notion.db
+      - CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+      - DEBUG=true
+    volumes:
+      - ./apps/api:/app          # hot reload
+      - api_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    image: notion-web:dev
+    container_name: notion-web
+    ports:
+      - "5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./apps/web:/app          # hot reload
+      - web_node_modules:/app/node_modules
+    restart: unless-stopped
+
+volumes:
+  api_data:
+  web_node_modules:
