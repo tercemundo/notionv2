@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CssBaseline, ThemeProvider } from "@mui/material";
 import App from "./App";
 import { theme } from "./theme";
+import { useAuth } from "./store/useAuth";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,6 +16,10 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Rehydrate auth state from localStorage before first paint so route guards
+// see the correct token on the initial render path.
+useAuth.getState().hydrate();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

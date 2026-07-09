@@ -8,6 +8,7 @@ Then open http://localhost:8000/docs for the interactive API.
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -22,7 +23,7 @@ from app.domains.workspaces.router import router as workspaces_router
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
@@ -43,17 +44,23 @@ app.add_middleware(
 
 prefix = settings.api_prefix
 app.include_router(auth_router, prefix=f"{prefix}/auth")
-app.include_router(users_router, prefix=f"{prefix}/users")
+# `users` router hosts `/api/me` (and future user-facing endpoints) without
+# a module sub-prefix, so it is mounted under `/api` directly.
+app.include_router(users_router, prefix=prefix)
 app.include_router(workspaces_router, prefix=f"{prefix}/workspaces")
-app.include_router(pages_router, prefix=f"{prefix}/pages")
-app.include_router(blocks_router, prefix=f"{prefix}/blocks")
+# `pages` router mixes `/pages/{id}` and `/workspaces/{ws_id}/pages/...` paths
+# so it is mounted under `/api` directly (no sub-prefix).
+app.include_router(pages_router, prefix=prefix)
+# `blocks` router mixes `/blocks/{id}` and `/pages/{page_id}/blocks` paths so
+# it is also mounted under `/api` directly.
+app.include_router(blocks_router, prefix=prefix)
 
 
 @app.get("/api/health", tags=["health"])
-async def health():
+async def health() -> dict[str, str]:
     return {"status": "ok", "app": settings.app_name, "version": "0.1.0"}
 
 
 @app.get("/", tags=["health"])
-async def root():
+async def root() -> dict[str, str]:
     return {"name": settings.app_name, "docs": "/docs"}

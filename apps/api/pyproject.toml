@@ -56,7 +56,7 @@ select = [
     "SIM",      # simplify
     "PL",       # pylint subset
 ]
-ignore = ["E501"]   # formatter handles line length
+ignore = ["E501", "PLR0913"]   # formatter handles line length; kwargs-heavy creators are OK
 
 [tool.ruff.lint.per-file-ignores]
 "alembic/*" = ["PL", "B", "UP"]

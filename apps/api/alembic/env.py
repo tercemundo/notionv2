@@ -21,10 +21,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.core.config import settings  # noqa: E402
 from app.core.db import Base  # noqa: E402
+from app.domains.blocks.models import Block  # noqa: F401,E402
+from app.domains.pages.models import Page  # noqa: F401,E402
 
 # Import all domain models here so they register on Base.metadata.
-# from app.domains.users.models import User  # noqa: F401,E402  -> descomentar cuando existan
-# from app.domains.workspaces.models import Workspace  # noqa: F401,E402
+from app.domains.users.models import User  # noqa: F401,E402
+from app.domains.workspaces.models import Membership, Workspace  # noqa: F401,E402
+
+# Next domain models: import here so autogenerate detects them.
 
 config = context.config
 if config.config_file_name is not None:
